@@ -124,3 +124,149 @@ export function BreadcrumbJsonLd({
     />
   );
 }
+
+// =============================================================================
+// Organization JSON-LD
+// =============================================================================
+export function OrganizationJsonLd() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "とろあま",
+    alternateName: "とろあま編集部",
+    url: "https://tl-toroama.com",
+    description:
+      "TL・乙女向け同人ASMR・同人ゲームの厳選レビューサイト。声優・サークル・シチュエーション別の人気作品・セール情報をAIによる分析と人手の編集で整理してお届けします。",
+    sameAs: [
+      "https://x.com/tl_toroama",
+    ],
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+// =============================================================================
+// WebSite JSON-LD
+// =============================================================================
+export function WebSiteJsonLd() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "とろあま",
+    alternateName: "とろあま | TL・乙女向け同人ASMR・同人ゲームの厳選レビューサイト",
+    url: "https://tl-toroama.com",
+    inLanguage: "ja",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: "https://tl-toroama.com/search?q={search_term_string}",
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+// =============================================================================
+// Person JSON-LD（声優ページ）
+// =============================================================================
+interface PersonJsonLdProps {
+  name: string;
+  workCount: number;
+  avgRating?: number | null;
+  thumbnailUrl?: string | null;
+  pageUrl: string;
+}
+
+export function PersonJsonLd({
+  name,
+  workCount,
+  avgRating,
+  thumbnailUrl,
+  pageUrl,
+}: PersonJsonLdProps) {
+  const description = `TL・乙女向け同人ASMR・同人ゲームに出演する声優「${name}」の出演作品${workCount}件をまとめたページ。レビュー・評価・人気作・セール情報をとろあま編集部が整理しています。`;
+
+  const jsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name,
+    url: pageUrl,
+    description,
+    jobTitle: "声優",
+    knowsAbout: ["TL ASMR", "乙女ASMR", "同人音声"],
+  };
+
+  if (thumbnailUrl) {
+    jsonLd.image = thumbnailUrl;
+  }
+
+  if (avgRating && avgRating > 0) {
+    jsonLd.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: avgRating.toFixed(2),
+      reviewCount: workCount,
+      bestRating: 5,
+      worstRating: 1,
+    };
+  }
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+// =============================================================================
+// Circle (Organization) JSON-LD
+// =============================================================================
+interface CircleOrganizationJsonLdProps {
+  name: string;
+  workCount: number;
+  mainGenre?: string | null;
+  pageUrl: string;
+}
+
+export function CircleOrganizationJsonLd({
+  name,
+  workCount,
+  mainGenre,
+  pageUrl,
+}: CircleOrganizationJsonLdProps) {
+  const genreText = mainGenre ? `（${mainGenre}）` : "";
+  const description = `同人サークル「${name}」${genreText}の作品${workCount}件をまとめたページ。代表作・人気作・セール情報をとろあま編集部が整理しています。`;
+
+  const jsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name,
+    url: pageUrl,
+    description,
+    additionalType: "https://schema.org/CreativeWork",
+  };
+
+  if (mainGenre) {
+    jsonLd.knowsAbout = [mainGenre, "TL同人作品", "乙女向け同人作品"];
+  }
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}

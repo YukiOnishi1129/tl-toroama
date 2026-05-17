@@ -1,4 +1,5 @@
 import { Header } from "@/components/header";
+import { LastUpdated } from "@/components/last-updated";
 import { Footer } from "@/components/footer";
 import { HeroSaleBanner } from "@/components/hero-sale-banner";
 import { CampaignBanner } from "@/components/campaign-banner";
@@ -108,6 +109,14 @@ export default async function Home() {
       <Header />
 
       <main className="mx-auto max-w-7xl px-6 py-4">
+        {/* SEO用 h1 + 最終更新日 */}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-sm font-medium text-muted-foreground sm:text-base">
+            とろあま | TL・乙女向け同人ASMR・同人ゲームのレビューサイト
+          </h1>
+          <LastUpdated variant="card" />
+        </div>
+
         {/* 春のらぶカルフェス TL/乙女向け 50%OFFクーポンバナー（〜2026/05/18 11:59まで） */}
         {isLoveculCampaignActive() && (
           <CampaignBanner
