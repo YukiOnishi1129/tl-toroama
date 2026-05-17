@@ -1,5 +1,6 @@
 import { Header } from "@/components/header";
 import { LastUpdated } from "@/components/last-updated";
+import { PurposeNavigation } from "@/components/purpose-navigation";
 import { Footer } from "@/components/footer";
 import { HeroSaleBanner } from "@/components/hero-sale-banner";
 import { CampaignBanner } from "@/components/campaign-banner";
@@ -143,6 +144,9 @@ export default async function Home() {
           recommendationThumbnail={recommendationThumbnail}
           recommendationDate={dailyRecommendation?.target_date}
         />
+
+        {/* 目的別ナビゲーション */}
+        <PurposeNavigation />
 
         {/* 特集カルーセル（声優特集 + 性癖特集を交互表示） */}
         {(voiceActorFeatures.length > 0 || featureRecommendations.length > 0) && (

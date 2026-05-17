@@ -39,7 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   ).slice(0, 5);
 
   // layout.tsx の template "%s | とろあま" が自動付与される
-  const title = `${decodedName}の女性向けASMR・乙女ゲームおすすめ${dbWorks.length}選 レビュー・感想・セール情報`;
+  const year = new Date().getFullYear();
+  const saleBadge = saleCount > 0 ? `【${saleCount}作品セール中】` : "";
+  const title = `${saleBadge}【${year}年最新】サークル「${decodedName}」の女性向けASMR・乙女ゲームおすすめ${dbWorks.length}選｜代表作・新作レビュー`;
   const ratingText = avgRating ? `平均評価★${avgRating}。` : "";
   const saleText = saleCount > 0 ? `セール中${saleCount}作品。` : "";
   const actorText = topActors.length > 0 ? `人気CVは${topActors.join("・")}など。` : "";
