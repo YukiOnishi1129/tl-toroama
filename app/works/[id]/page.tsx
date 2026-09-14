@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/header";
+import { TrackedLink } from "@/components/tracked-link";
 import { Footer } from "@/components/footer";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { WorkCard } from "@/components/work-card";
@@ -27,7 +28,6 @@ import { dbWorkToWork } from "@/lib/types";
 import { ProductJsonLd, ReviewJsonLd, BreadcrumbJsonLd } from "@/components/json-ld";
 import { LastUpdated } from "@/components/last-updated";
 import { EditorialCredit } from "@/components/editorial-credit";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 interface Props {
@@ -355,9 +355,9 @@ export default async function WorkDetailPage({ params }: Props) {
 
             {work.circleName && (
               <p>
-                <Link href={`/circles/${encodeURIComponent(work.circleName)}`} className="text-primary hover:underline">
+                <TrackedLink linkType="circle" fromWorkId={work.id} href={`/circles/${encodeURIComponent(work.circleName)}`} className="text-primary hover:underline">
                   {work.circleName}
-                </Link>
+                </TrackedLink>
               </p>
             )}
 
@@ -365,9 +365,9 @@ export default async function WorkDetailPage({ params }: Props) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm text-muted-foreground">出演:</span>
                 {work.actors.map((actor) => (
-                  <Link key={actor} href={`/cv/${encodeURIComponent(actor)}`}>
+                  <TrackedLink linkType="cv" fromWorkId={work.id} key={actor} href={`/cv/${encodeURIComponent(actor)}`}>
                     <Badge variant="cv">{actor}</Badge>
-                  </Link>
+                  </TrackedLink>
                 ))}
               </div>
             )}
@@ -457,9 +457,9 @@ export default async function WorkDetailPage({ params }: Props) {
             {work.aiTags.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {work.aiTags.map((tag) => (
-                  <Link key={tag} href={`/tags/${encodeURIComponent(tag)}`}>
+                  <TrackedLink linkType="tag" fromWorkId={work.id} key={tag} href={`/tags/${encodeURIComponent(tag)}`}>
                     <Badge variant="tag" className="cursor-pointer hover:opacity-80">{tag}</Badge>
-                  </Link>
+                  </TrackedLink>
                 ))}
               </div>
             )}
