@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Breadcrumb } from "@/components/breadcrumb";
-import { Badge } from "@/components/ui/badge";
+import { TagListContent } from "@/components/tag-list-content";
 import { getTags } from "@/lib/db";
 import { dbTagToTag } from "@/lib/types";
-import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "タグ一覧 | とろあま",
@@ -18,6 +17,12 @@ export const dynamic = "force-static";
 export default async function TagsPage() {
   const dbTags = await getTags();
   const tags = dbTags.map(dbTagToTag);
+
+  // 作品数でカテゴリ分けし、作品数の少ないタグは初期表示を絞る
+  // （全タグを一度に出すとHTMLが2MBを超え、Googlebotのクロール上限に達するため）
+  const popularTags = tags.filter((t) => t.workCount >= 10);
+  const regularTags = tags.filter((t) => t.workCount >= 3 && t.workCount < 10);
+  const otherTags = tags.filter((t) => t.workCount < 3);
 
   return (
     <div className="min-h-screen bg-background">
@@ -35,22 +40,11 @@ export default async function TagsPage() {
           {tags.length}タグ
         </p>
 
-        <div className="flex flex-wrap gap-2">
-          {tags.map((tag) => (
-            <Link
-              key={tag.name}
-              href={`/tags/${encodeURIComponent(tag.name)}`}
-            >
-              <Badge
-                variant="tag"
-                className="cursor-pointer hover:opacity-80 text-sm py-1.5 px-3"
-              >
-                {tag.name}
-                <span className="ml-1 opacity-70">({tag.workCount})</span>
-              </Badge>
-            </Link>
-          ))}
-        </div>
+        <TagListContent
+          popularTags={popularTags}
+          regularTags={regularTags}
+          otherTags={otherTags}
+        />
       </main>
 
       <Footer />

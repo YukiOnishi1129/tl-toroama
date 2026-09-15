@@ -4,6 +4,7 @@ import { Footer } from "@/components/footer";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { CVListContent } from "@/components/cv-list-content";
 import { getActors, getAllVoiceActorFeatures } from "@/lib/db";
 import { dbActorToActor } from "@/lib/types";
 import { Mic, ChevronRight } from "lucide-react";
@@ -94,22 +95,9 @@ export default async function CVPage() {
           {actors.length}名
         </p>
 
-        <div className="flex flex-wrap gap-2">
-          {actors.map((actor) => (
-            <Link
-              key={actor.name}
-              href={`/cv/${encodeURIComponent(actor.name)}`}
-            >
-              <Badge
-                variant="cv"
-                className="cursor-pointer hover:opacity-80 text-sm py-1.5 px-3"
-              >
-                {actor.name}
-                <span className="ml-1 opacity-70">({actor.workCount})</span>
-              </Badge>
-            </Link>
-          ))}
-        </div>
+        {/* 全声優を一度に出すとHTMLが肥大しGooglebotのクロール上限(2MB)に達するため、
+            検索付きで初期表示を絞るコンポーネントを使う */}
+        <CVListContent actors={actors} />
       </main>
 
       <Footer />
