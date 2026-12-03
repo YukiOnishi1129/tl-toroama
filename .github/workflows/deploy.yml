@@ -66,8 +66,8 @@ jobs:
 
       - name: Fix file permissions
         run: |
-          find out -type f -exec chmod 644 {} \;
-          find out -type d -exec chmod 755 {} \;
+          find out -type f -exec chmod 644 {} +
+          find out -type d -exec chmod 755 {} +
 
       - name: Setup SSH
         id: ssh
@@ -88,7 +88,9 @@ jobs:
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
         run: |
-          rsync -av --delete \
+          # --checksum: 中身が同じファイルは送らない（next.config.ts でビルドIDを固定しているため有効）
+          # --delete-after: 転送が全部成功してから古いファイルを消す（途中失敗で古いHTMLが参照するJS/CSSが消えないように）
+          rsync -av --checksum --delete-after \
             --timeout=300 \
             --exclude 'api/' \
             -e "ssh -p ${SSH_PORT} -o ServerAliveInterval=15 -o ServerAliveCountMax=20" \
