@@ -90,12 +90,23 @@ jobs:
         run: |
           # --checksum: 中身が同じファイルは送らない（next.config.ts でビルドIDを固定しているため有効）
           # --delete-after: 転送が全部成功してから古いファイルを消す（途中失敗で古いHTMLが参照するJS/CSSが消えないように）
-          rsync -av --checksum --delete-after \
-            --timeout=300 \
-            --exclude 'api/' \
-            -e "ssh -p ${SSH_PORT} -o ServerAliveInterval=15 -o ServerAliveCountMax=20" \
-            ./out/ \
-            ${SSH_USERNAME}@${SSH_HOST}:~/tl-toroama.com/public_html/
+          # サーバーが一時的に固まって io timeout で落ちることがあるため、最大3回まで再実行する。
+          # 再実行時は --checksum により送信済みファイルはスキップされ、残りだけ転送される。
+          for attempt in 1 2 3; do
+            if rsync -av --checksum --delete-after \
+                --timeout=300 \
+                --exclude 'api/' \
+                -e "ssh -p ${SSH_PORT} -o ServerAliveInterval=15 -o ServerAliveCountMax=20" \
+                ./out/ \
+                ${SSH_USERNAME}@${SSH_HOST}:~/tl-toroama.com/public_html/; then
+              exit 0
+            else
+              code=$?
+            fi
+            echo "::warning::rsync failed (exit $code) on attempt $attempt"
+            if [ "$attempt" -lt 3 ]; then sleep 60; fi
+          done
+          exit 1
 
       - name: Calculate duration
         if: ${{ always() }}
